@@ -8,10 +8,13 @@ steps:
     matrix:
       - "amd64"
       - "arm64"
-    agents:
-      queue: "default_{{matrix}}"
+    # arm64 is emulated.
+    env:
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+      TARGET_ARCH: "{{matrix}}"
 
   - label: ":debian: Publish TopN deb"
+    branches: "kx-*"
     depends_on: build-pg16
     command:
       - >
