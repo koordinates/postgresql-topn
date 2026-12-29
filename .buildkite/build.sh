@@ -40,6 +40,7 @@ echo "--- Building extension..."
 # Build the extension in jammybuild container
 time docker run \
   --name "${BUILD_CONTAINER}" \
+  --platform "linux/${TARGET_ARCH:-amd64}" \
   --rm \
   -v "$(pwd):/workspace" \
   -w "/workspace" \
@@ -64,21 +65,7 @@ time docker run \
 
 echo "--- Creating debian package..."
 
-# Detect architecture
-ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
-# Normalize architecture name
-case "$ARCH" in
-  x86_64|amd64)
-    DEB_ARCH="amd64"
-    ;;
-  aarch64|arm64)
-    DEB_ARCH="arm64"
-    ;;
-  *)
-    echo "Unsupported architecture: $ARCH"
-    exit 1
-    ;;
-esac
+DEB_ARCH="${TARGET_ARCH:-amd64}"
 
 echo "Building package for architecture: $DEB_ARCH"
 
